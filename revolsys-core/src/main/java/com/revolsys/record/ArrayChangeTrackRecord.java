@@ -3,6 +3,7 @@ package com.revolsys.record;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 
 import com.revolsys.data.identifier.Identifier;
 import com.revolsys.data.type.DataType;
@@ -48,6 +49,10 @@ public class ArrayChangeTrackRecord extends ArrayRecord implements ChangeTrackRe
 
   public ArrayChangeTrackRecord(final RecordDefinition recordDefinition, final Object[] values) {
     super(recordDefinition, values);
+  }
+
+  public Set<String> getChangedFieldNames() {
+    return this.originalValues.keySet();
   }
 
   @Override

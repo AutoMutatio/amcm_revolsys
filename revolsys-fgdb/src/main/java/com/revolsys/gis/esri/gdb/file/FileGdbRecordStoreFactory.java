@@ -68,9 +68,7 @@ public class FileGdbRecordStoreFactory implements FileRecordStoreFactory {
   }
 
   public static FileGdbRecordStore newRecordStoreInitialized(final File file) {
-    final FileGdbRecordStore recordStore = newRecordStore(file);
-    recordStore.initialize();
-    return recordStore;
+    return newRecordStoreInitialized(file.toPath());
   }
 
   public static FileGdbRecordStore newRecordStoreInitialized(final Path path) {

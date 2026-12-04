@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import com.revolsys.collection.list.ListEx;
 import com.revolsys.collection.list.Lists;
 import com.revolsys.data.type.DataType;
 import com.revolsys.data.type.DataTypes;
@@ -385,12 +384,27 @@ public class JsonWriter implements BaseCloseable {
         list(list);
       } else if (value instanceof final Iterable list) {
         list(list);
+      } else if (value instanceof final JsonString string) {
+        this.out.append('"');
+        this.encodingOut.append(string);
+        this.out.append('"');
       } else if (value instanceof final Jsonable jsonable) {
         final JsonType json = jsonable.toJson();
-        if (value instanceof final JsonObject map) {
+        if (json instanceof final JsonObject map) {
           write(map);
-        } else if (value instanceof final ListEx<?> list) {
+        } else if (json instanceof final Iterable<?> list) {
           list(list);
+        } else if (value instanceof final JsonString string) {
+          this.out.append('"');
+          this.encodingOut.append(string);
+          this.out.append('"');
+        } else if (value instanceof final JsonBigDecimal number) {
+          final double doubleValue = number.doubleValue();
+          if (Double.isInfinite(doubleValue) || Double.isNaN(doubleValue)) {
+            this.out.append("null");
+          } else {
+            this.out.append(Doubles.toString(doubleValue));
+          }
         } else {
           value(json);
         }

@@ -122,6 +122,7 @@ import com.revolsys.swing.map.layer.LayerRenderer;
 import com.revolsys.swing.map.layer.Project;
 import com.revolsys.swing.map.layer.record.component.RecordLayerFieldUiFactory;
 import com.revolsys.swing.map.layer.record.component.recordmerge.MergeRecordsDialog;
+import com.revolsys.swing.map.layer.record.component.recordmerge.MergeableRecord;
 import com.revolsys.swing.map.layer.record.renderer.AbstractMultipleRecordLayerRenderer;
 import com.revolsys.swing.map.layer.record.renderer.AbstractRecordLayerRenderer;
 import com.revolsys.swing.map.layer.record.renderer.GeometryStyleRecordLayerRenderer;
@@ -1314,7 +1315,7 @@ public abstract class AbstractRecordLayer extends AbstractLayer implements
         return getMergedRecord(point, record2, record1);
       } else {
         final DirectionalFields property = DirectionalFields.getProperty(getRecordDefinition());
-        final Map<String, Object> newValues = property.getMergedMap(point, record1, record2);
+        final Map<String, Object> newValues = property.getMergedValues(point, record1, record2);
         for (final String idFieldName : getIdFieldNames()) {
           newValues.remove(idFieldName);
         }
@@ -2297,6 +2298,10 @@ public abstract class AbstractRecordLayer extends AbstractLayer implements
     } else {
       throw new IllegalArgumentException("Cannot create records for " + recordDefinition);
     }
+  }
+
+  public LayerRecord newMergedRecord(final MergeableRecord record) {
+    return newLayerRecord(record);
   }
 
   public MultipleUndo newMultipleUndo() {

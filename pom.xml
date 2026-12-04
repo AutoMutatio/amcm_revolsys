@@ -101,7 +101,7 @@
           <testCompilerArgument>-parameters</testCompilerArgument>
         </configuration>
       </plugin>
-	      <plugin>
+      <plugin>
         <groupId>io.github.git-commit-id</groupId>
         <artifactId>git-commit-id-maven-plugin</artifactId>
         <executions>
@@ -200,7 +200,7 @@
           <updateDependencies>false</updateDependencies>
         </configuration>
       </plugin>
-     <plugin>
+      <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-deploy-plugin</artifactId>
         <configuration>

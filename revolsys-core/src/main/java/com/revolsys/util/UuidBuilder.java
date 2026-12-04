@@ -5,6 +5,7 @@ import java.security.MessageDigest;
 import java.util.UUID;
 
 import com.revolsys.data.identifier.Identifier;
+import com.revolsys.data.identifier.UuidIdentifier;
 import com.revolsys.number.Doubles;
 
 public class UuidBuilder {
@@ -73,6 +74,11 @@ public class UuidBuilder {
   public UUID build() {
     final byte[] digest = digest();
     return UuidNamespace.toUuid(this.type, digest);
+  }
+
+  public UuidIdentifier buildIdentifier() {
+    final UUID uuid = build();
+    return Identifier.newIdentifier(uuid);
   }
 
   public byte[] digest() {

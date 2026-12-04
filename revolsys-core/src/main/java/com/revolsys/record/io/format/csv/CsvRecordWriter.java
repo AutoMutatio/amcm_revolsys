@@ -3,8 +3,11 @@ package com.revolsys.record.io.format.csv;
 import java.io.IOException;
 import java.io.Writer;
 import java.util.Collection;
+import java.util.Map;
 
 import com.revolsys.collection.json.Json;
+import com.revolsys.collection.json.JsonObject;
+import com.revolsys.collection.json.JsonType;
 import com.revolsys.collection.json.Jsonable;
 import com.revolsys.data.type.DataType;
 import com.revolsys.exception.Exceptions;
@@ -28,11 +31,15 @@ public class CsvRecordWriter extends AbstractRecordWriter {
 
   private boolean paused = false;
 
-  private boolean jsonFormat = false;
+  private boolean jsonFormat = true;
 
   private String newLine = "\n";
 
   private int maxFieldLength = Integer.MAX_VALUE;
+
+  private boolean initialized = false;
+
+  private boolean writePrjFile = true;
 
   public CsvRecordWriter(final RecordDefinitionProxy recordDefinition, final Object target,
     final char fieldSeparator, final boolean useQuotes, final boolean ewkt) {
@@ -43,7 +50,6 @@ public class CsvRecordWriter extends AbstractRecordWriter {
     final char fieldSeparator, final boolean useQuotes, final boolean ewkt) {
     this(recordDefinition, resource.newWriter(), fieldSeparator, useQuotes, ewkt);
     setResource(resource);
-    recordDefinition.writePrjFile(resource);
   }
 
   public CsvRecordWriter(final RecordDefinitionProxy recordDefinition, final Writer out,
@@ -102,6 +108,10 @@ public class CsvRecordWriter extends AbstractRecordWriter {
     return this.newLine;
   }
 
+  public boolean isWritePrjFile() {
+    return this.writePrjFile;
+  }
+
   public void pause() {
     final Resource resource = getResource();
     if (resource == null) {
@@ -145,6 +155,10 @@ public class CsvRecordWriter extends AbstractRecordWriter {
     this.useQuotes = useQuotes;
   }
 
+  public void setWritePrjFile(final boolean writePrjFile) {
+    this.writePrjFile = writePrjFile;
+  }
+
   private void string(final Object value) throws IOException {
     final Writer out = this.out;
     if (out != null) {
@@ -171,6 +185,12 @@ public class CsvRecordWriter extends AbstractRecordWriter {
 
   @Override
   public void write(final Record record) {
+    if (!this.initialized) {
+      this.initialized = true;
+      if (this.writePrjFile) {
+        this.recordDefinition.writePrjFile(getResource());
+      }
+    }
     Writer out = this.out;
     if (this.paused) {
       this.paused = false;
@@ -204,15 +224,25 @@ public class CsvRecordWriter extends AbstractRecordWriter {
               EWktWriter.write(out, geometry, this.ewkt);
             }
           } else if (value != null) {
+            String stringValue;
             final DataType dataType = field.getDataType();
-
-            final String stringValue;
-            if (this.jsonFormat && value instanceof final Collection<?> collection) {
-              final StringBuilder s = new StringBuilder();
-              Json.appendJson(collection, s);
-              stringValue = s.toString();
-            } else if (this.jsonFormat && value instanceof final Jsonable json) {
-              stringValue = json.toJsonString(false);
+            if (this.jsonFormat) {
+              if (value instanceof final CharSequence string) {
+                stringValue = string.toString();
+              } else if (value instanceof final JsonType json) {
+                stringValue = json.toJsonString(false);
+              } else if (value instanceof final Collection<?> collection) {
+                final StringBuilder s = new StringBuilder();
+                Json.appendJson(collection, s);
+                stringValue = s.toString();
+              } else if (value instanceof final Jsonable json) {
+                stringValue = json.toJsonString(false);
+              } else if (value instanceof Map) {
+                final JsonObject map = JsonObject.hash((Map<String, ?>)value);
+                stringValue = map.toJsonString(false);
+              } else {
+                stringValue = dataType.toString(value);
+              }
             } else {
               stringValue = dataType.toString(value);
             }

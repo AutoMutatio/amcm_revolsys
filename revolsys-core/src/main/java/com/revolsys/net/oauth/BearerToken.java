@@ -35,6 +35,10 @@ public class BearerToken {
     return this.accessToken;
   }
 
+  public String getAuthorizationHeader() {
+    return "Bearer " + this.accessToken;
+  }
+
   public Instant getExpireTime() {
     return Instant.ofEpochMilli(this.expireTime);
   }
