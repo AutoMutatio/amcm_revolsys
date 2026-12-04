@@ -253,7 +253,7 @@ public abstract class AbstractRecordStoreSingleValueCodeTable<SELF extends Abstr
         id = getIdByValue(value);
         Property.firePropertyChange(this, "valuesChanged", false, true);
       }
-      if (createId && id == null) {
+      if (createId && this.createMissingCodes && id == null) {
         return newIdentifier(value);
       } else {
         return id;

@@ -21,6 +21,7 @@ public class SingleValueTableRecordStoreCodeTable
     final TableRecordStoreConnection connection) {
     this.recordStore = recordStore;
     this.connection = connection;
+    setCreateMissingCodes(false);
   }
 
   public SingleValueTableRecordStoreCodeTable(final Map<String, ? extends Object> config) {
