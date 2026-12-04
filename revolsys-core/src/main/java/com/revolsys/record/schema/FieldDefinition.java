@@ -904,6 +904,8 @@ public class FieldDefinition extends BaseObjectWithProperties implements CharSeq
         }
       } catch (final IllegalArgumentException e) {
         throw e;
+      } catch (final Error e) {
+        throw e;
       } catch (final Throwable e) {
         throw new IllegalArgumentException(
           getName() + "='" + value + "' is not a valid " + getDataType().getValidationName(), e);

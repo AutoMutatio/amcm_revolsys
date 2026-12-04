@@ -51,7 +51,7 @@ import com.revolsys.record.ArrayRecord;
 import com.revolsys.record.Record;
 import com.revolsys.record.RecordFactory;
 import com.revolsys.record.RecordState;
-import com.revolsys.record.code.AbstractMultiValueCodeTable;
+import com.revolsys.record.code.CodeTable;
 import com.revolsys.record.io.RecordReader;
 import com.revolsys.record.io.RecordStoreExtension;
 import com.revolsys.record.io.RecordWriter;
@@ -382,8 +382,8 @@ public abstract class AbstractJdbcRecordStore extends AbstractRecordStore
   }
 
   @Override
-  public long executeInsertStatementBatch(InsertStatement insertStatement,
-    Consumer<InsertStatementBatch> action) {
+  public long executeInsertStatementBatch(final InsertStatement insertStatement,
+    final Consumer<InsertStatementBatch> action) {
     return transactionCall(() -> {
       final String sql = insertStatement.toSql();
       try (
@@ -1418,8 +1418,8 @@ public abstract class AbstractJdbcRecordStore extends AbstractRecordStore
     this.clobAsString = clobAsString;
   }
 
-  public void setCodeTables(final List<AbstractMultiValueCodeTable> codeTables) {
-    for (final AbstractMultiValueCodeTable codeTable : codeTables) {
+  public void setCodeTables(final List<CodeTable> codeTables) {
+    for (final CodeTable codeTable : codeTables) {
       addCodeTable(codeTable);
     }
   }

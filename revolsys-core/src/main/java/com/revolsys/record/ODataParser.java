@@ -18,6 +18,7 @@ import com.revolsys.collection.map.Maps;
 import com.revolsys.collection.set.Sets;
 import com.revolsys.geometry.model.Geometry;
 import com.revolsys.geometry.model.GeometryFactory;
+import com.revolsys.record.io.format.wkt.WktParser;
 import com.revolsys.record.query.Add;
 import com.revolsys.record.query.AllOperator;
 import com.revolsys.record.query.And;
@@ -881,6 +882,16 @@ public class ODataParser {
         }
         if (text.equals("false")) {
           return Value.newValue(false);
+        }
+        if (text.startsWith("geometry")) {
+          final String wkt = text.substring(9, text.length() - 1);
+          final Geometry geometry = new WktParser().parseGeometry(wkt);
+          return Value.newValue(geometry);
+        }
+        if (text.startsWith("geography")) {
+          final String wkt = text.substring(10, text.length() - 1);
+          final Geometry geometry = new WktParser().parseGeometry(wkt);
+          return Value.newValue(geometry);
         }
         try {
           return table.apply(text);

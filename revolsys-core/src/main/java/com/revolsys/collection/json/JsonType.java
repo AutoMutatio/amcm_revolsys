@@ -82,4 +82,15 @@ public interface JsonType extends DataTypedValue, Jsonable, BaseCloneable {
    * @return
    */
   JsonType toPureJson();
+
+  @Override
+  default String toJsonString() {
+    return Json.toString(this);
+  }
+
+  @Override
+  default String toJsonString(final boolean indent) {
+    return Json.toString(this, indent);
+  }
+
 }
