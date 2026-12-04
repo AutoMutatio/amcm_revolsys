@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to Create"
+        description: 'Version to Create'
         required: false
 
 jobs:
@@ -16,14 +16,14 @@ jobs:
       packages: write
 
     env:
-      REVOLSYS_REPO: "revolsys/com.revolsys.open"
+      REVOLSYS_REPO: 'revolsys/com.revolsys.open'
 
     steps:
       - name: Init Branch
         shell: bash
         run: |
           BRANCH=${GITHUB_REF#refs/heads/}
-          echo "BRANCH=${BRANCH}" >> $GITHUB_ENV
+          echo 'BRANCH=${BRANCH}' >> $GITHUB_ENV
 
 #### JAVA VERSION ####
     - name: Set up JDK 11
@@ -36,7 +36,7 @@ jobs:
       - name: Initialize Environment
         if: ${{env.BRANCH == 'main'}}
         run: |
-          echo "REVOLSYS_REPO=revolsys/com.revolsys.open" >> $GITHUB_ENV
+          echo 'REVOLSYS_REPO=revolsys/com.revolsys.open' >> $GITHUB_ENV
 
       #### Checkout jeometry ####
       - name: Checkout jeometry
@@ -64,26 +64,26 @@ jobs:
 
       - name: Git Push Branches
         run: |
-          git -C ./revolsys push -f "https://${USERNAME}:${REPO_KEY}@github.com/revolsys/com.revolsys.open.git" "$BRANCH"
+          git -C ./revolsys push -f 'https://${USERNAME}:${REPO_KEY}@github.com/revolsys/com.revolsys.open.git' '$BRANCH'
 
       - name: Set Version
         run: |
-          VERSION="${{github.event.inputs.version}}"
-          if [ "${VERSION}" == "" ]; then
+          VERSION='${{github.event.inputs.version}}'
+          if [ '${VERSION}' == '' ]; then
              VERSION=${BRANCH#patches/}
            fi
 
-           echo "Setting version to ${VERSION}"
-           OTHER_VERSION="0.REVOLSYS-${VERSION}"
-           mvn -f ./revolsys/pom.xml -B -q versions:set "-DnewVersion=${VERSION}" -DgenerateBackupPoms=false -DprocessDependencies=false
-           echo "OTHER_VERSION=$OTHER_VERSION" >> $GITHUB_ENV
-           echo "VERSION=$VERSION" >> $GITHUB_ENV
+           echo 'Setting version to ${VERSION}'
+           OTHER_VERSION='0.REVOLSYS-${VERSION}'
+           mvn -f ./revolsys/pom.xml -B -q versions:set '-DnewVersion=${VERSION}' -DgenerateBackupPoms=false -DprocessDependencies=false
+           echo 'OTHER_VERSION=$OTHER_VERSION' >> $GITHUB_ENV
+           echo 'VERSION=$VERSION' >> $GITHUB_ENV
 
       - name: Create Git Tag
         run: |
-          git -C ./revolsys commit -a -m "Version ${VERSION}"
-          git -C ./revolsys tag -f "${VERSION}"
-          git -C ./revolsys push "https://${USERNAME}:${REPO_KEY}@github.com/revolsys/com.revolsys.open.git" "$VERSION"
+          git -C ./revolsys commit -a -m 'Version ${VERSION}'
+          git -C ./revolsys tag -f '${VERSION}'
+          git -C ./revolsys push 'https://${USERNAME}:${REPO_KEY}@github.com/revolsys/com.revolsys.open.git' '$VERSION'
         env:
           USERNAME: ${{github.actor}}
           REPO_KEY: ${{secrets.PUSH_TOKEN}}
@@ -101,16 +101,16 @@ jobs:
       #### Get Project Version ####
       - name: Get Project Version
         working-directory: ./revolsys
-        run: echo "PROJECT_VERSION=$(grep version pom.xml|head -1 | sed 's/<\/*version>//g' | sed 's/ //g')" >> $GITHUB_ENV
+        run: echo 'PROJECT_VERSION=$(grep version pom.xml|head -1 | sed 's/<\/*version>//g' | sed 's/ //g')' >> $GITHUB_ENV
 
       #### Set Snapshot Version ####
       - name: Set Snapshot Version
         if: contains(env.PROJECT_VERSION, 'SNAPSHOT')
         run: |
-          BASE_REF=$(echo "$REF" | tr '[:lower:]' '[:upper:]')
-          OTHER_VERSION="0.REVOLSYS-${BASE_REF}-SNAPSHOT"
-          VERSION="${BASE_REF}-SNAPSHOT"
-          mvn -f ./revolsys/pom.xml -B -q versions:set "-DnewVersion=${VERSION}" -DgenerateBackupPoms=false -DprocessDependencies=false
+          BASE_REF=$(echo '$REF' | tr '[:lower:]' '[:upper:]')
+          OTHER_VERSION='0.REVOLSYS-${BASE_REF}-SNAPSHOT'
+          VERSION='${BASE_REF}-SNAPSHOT'
+          mvn -f ./revolsys/pom.xml -B -q versions:set '-DnewVersion=${VERSION}' -DgenerateBackupPoms=false -DprocessDependencies=false
 
       #### Build ####
       - name: Build
