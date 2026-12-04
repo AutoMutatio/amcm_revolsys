@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import com.revolsys.collection.list.ListEx;
 import com.revolsys.collection.list.Lists;
 import com.revolsys.data.type.DataType;
 import com.revolsys.data.type.DataTypes;
@@ -387,9 +386,9 @@ public class JsonWriter implements BaseCloseable {
         list(list);
       } else if (value instanceof final Jsonable jsonable) {
         final JsonType json = jsonable.toJson();
-        if (value instanceof final JsonObject map) {
+        if (json instanceof final JsonObject map) {
           write(map);
-        } else if (value instanceof final ListEx<?> list) {
+        } else if (json instanceof final Iterable<?> list) {
           list(list);
         } else {
           value(json);
