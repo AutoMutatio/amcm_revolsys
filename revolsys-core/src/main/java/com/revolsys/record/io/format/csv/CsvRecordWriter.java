@@ -31,7 +31,7 @@ public class CsvRecordWriter extends AbstractRecordWriter {
 
   private boolean paused = false;
 
-  private boolean jsonFormat = false;
+  private boolean jsonFormat = true;
 
   private String newLine = "\n";
 
@@ -227,13 +227,15 @@ public class CsvRecordWriter extends AbstractRecordWriter {
             String stringValue;
             final DataType dataType = field.getDataType();
             if (this.jsonFormat) {
-              if (value instanceof final JsonType json) {
+              if (value instanceof final CharSequence string) {
+                stringValue = string.toString();
+              } else if (value instanceof final JsonType json) {
                 stringValue = json.toJsonString(false);
               } else if (value instanceof final Collection<?> collection) {
                 final StringBuilder s = new StringBuilder();
                 Json.appendJson(collection, s);
                 stringValue = s.toString();
-              } else if (this.jsonFormat && value instanceof final Jsonable json) {
+              } else if (value instanceof final Jsonable json) {
                 stringValue = json.toJsonString(false);
               } else if (value instanceof Map) {
                 final JsonObject map = JsonObject.hash((Map<String, ?>)value);

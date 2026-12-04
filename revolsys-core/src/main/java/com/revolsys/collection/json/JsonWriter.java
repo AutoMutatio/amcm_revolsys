@@ -384,12 +384,27 @@ public class JsonWriter implements BaseCloseable {
         list(list);
       } else if (value instanceof final Iterable list) {
         list(list);
+      } else if (value instanceof final JsonString string) {
+        this.out.append('"');
+        this.encodingOut.append(string);
+        this.out.append('"');
       } else if (value instanceof final Jsonable jsonable) {
         final JsonType json = jsonable.toJson();
         if (json instanceof final JsonObject map) {
           write(map);
         } else if (json instanceof final Iterable<?> list) {
           list(list);
+        } else if (value instanceof final JsonString string) {
+          this.out.append('"');
+          this.encodingOut.append(string);
+          this.out.append('"');
+        } else if (value instanceof final JsonBigDecimal number) {
+          final double doubleValue = number.doubleValue();
+          if (Double.isInfinite(doubleValue) || Double.isNaN(doubleValue)) {
+            this.out.append("null");
+          } else {
+            this.out.append(Doubles.toString(doubleValue));
+          }
         } else {
           value(json);
         }
